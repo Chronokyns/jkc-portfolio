@@ -560,10 +560,6 @@ html.intro-active .desktop-sidebar {
   .section-block {
     scroll-margin-top: 0;
   }
-
-  .projects-section {
-    min-height: 100vh;
-  }
 }
 
 .site-header {
@@ -1518,7 +1514,7 @@ body.menu-open .site-header {
    GENERIC SECTION CONTAINERS & HEADERS
    ========================================================================== */
 .section-block {
-  padding: 2.5rem 0;
+  padding: 3.75rem 0;
   position: relative;
   border-top: 1px solid var(--border-subtle);
   scroll-margin-top: 57px;
@@ -1526,10 +1522,11 @@ body.menu-open .site-header {
 
 @media (min-width: 769px) {
   .projects-section {
-    min-height: calc(100vh - 57px);
-    padding: 1.75rem 0 2rem;
+    min-height: 100vh;
+    padding: 2.75rem 0 3.25rem;
     display: flex;
     flex-direction: column;
+    scroll-margin-top: 0;
   }
 
   .projects-section .section-container {
@@ -1548,15 +1545,15 @@ body.menu-open .site-header {
 .section-container {
   max-width: 1360px;
   margin: 0 auto;
-  padding: 0 1.5rem;
+  padding: 0 1.75rem;
 }
 
 .section-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 1.25rem;
-  padding-bottom: 0.65rem;
+  margin-bottom: 1.85rem;
+  padding-bottom: 0.85rem;
   border-bottom: 1px solid var(--border-subtle);
   gap: 0.75rem;
 }
@@ -1630,8 +1627,8 @@ body.menu-open .site-header {
 @media (max-width: 600px) {
   .section-header {
     gap: 0.4rem;
-    margin-bottom: 0.9rem;
-    padding-bottom: 0.5rem;
+    margin-bottom: 1.35rem;
+    padding-bottom: 0.65rem;
   }
   .section-index {
     font-size: 0.8rem;
@@ -2140,21 +2137,78 @@ html[data-theme="light"] .store-badge-btn {
   background: var(--bg-card);
   border: 1px solid var(--border-subtle);
   border-radius: 24px;
-  padding: 1.5rem;
-  margin-bottom: 2.5rem;
+  padding: 1rem 1.25rem 1.25rem;
+  margin-bottom: 0;
   position: relative;
   overflow: hidden;
   box-shadow: var(--card-shadow);
 }
 
-/* 2D Physics Arena where badges bounce off walls and each other */
+.arena-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.85rem;
+  flex-wrap: wrap;
+}
+
+.arena-hint-text {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+}
+
+.arena-toolbar-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.arena-ctrl-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  background: var(--bg-primary);
+  border: 1px solid var(--border-subtle);
+  border-radius: 9999px;
+  padding: 0.32rem 0.75rem;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.arena-ctrl-btn:hover {
+  color: var(--text-primary);
+  border-color: var(--border-highlight);
+  transform: translateY(-1px);
+}
+
+.arena-ctrl-btn.active {
+  color: var(--emerald-primary);
+  border-color: var(--border-highlight);
+  background: rgba(var(--emerald-glow-rgb), 0.12);
+  box-shadow: 0 0 14px rgba(var(--emerald-glow-rgb), 0.25);
+}
+
+.arena-ctrl-btn:active {
+  transform: scale(0.96);
+}
+
+/* Large 2D Physics Arena where Languages & AI Stack bounce off walls and each other */
 .draggable-arena {
   position: relative;
   width: 100%;
-  height: 250px;
+  height: 440px;
   border: 1px dashed var(--border-subtle);
   border-radius: 16px;
-  background: var(--bg-primary);
+  background-color: var(--bg-primary);
+  background-image: radial-gradient(rgba(var(--emerald-glow-rgb), 0.1) 1px, transparent 1px);
+  background-size: 24px 24px;
   overflow: hidden;
   touch-action: none;
 }
@@ -2172,9 +2226,10 @@ html[data-theme="light"] .store-badge-btn {
 }
 
 .drag-badge:active,
-.drag-badge.dragging {
+.drag-badge.dragging,
+.drag-badge.is-selected {
   cursor: grabbing;
-  z-index: 20;
+  z-index: 25;
 }
 
 /* Compact Tile: Picture on Top, Name Below */
@@ -2187,14 +2242,15 @@ html[data-theme="light"] .store-badge-btn {
   background: var(--bg-card);
   border: 1px solid var(--border-medium);
   border-radius: 18px;
-  padding: 0.85rem 1.15rem;
+  padding: 0.8rem 1.05rem;
   min-width: 88px;
   box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.45);
   transition: border-color var(--transition-fast), box-shadow var(--transition-fast), transform var(--transition-fast);
 }
 
 .drag-badge:hover .badge-tile,
-.drag-badge.dragging .badge-tile {
+.drag-badge.dragging .badge-tile,
+.drag-badge.is-selected .badge-tile {
   border-color: var(--border-highlight);
   box-shadow: 0 12px 28px rgba(var(--emerald-glow-rgb), 0.35);
   transform: scale(1.08);
@@ -2209,6 +2265,120 @@ html[data-theme="light"] .store-badge-btn {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  padding: 5px;
+}
+
+.ai-tile-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 8px;
+  filter: grayscale(75%);
+  opacity: 0.82;
+  pointer-events: none;
+  transition: filter var(--transition-fast), opacity var(--transition-fast), transform var(--transition-fast);
+}
+
+.drag-badge:hover .ai-tile-img,
+.drag-badge.dragging .ai-tile-img,
+.drag-badge.is-selected .ai-tile-img {
+  filter: grayscale(0%);
+  opacity: 1;
+  transform: scale(1.06);
+}
+
+.drag-badge[data-ai="claude"]:hover .badge-tile,
+.drag-badge[data-ai="claude"].dragging .badge-tile,
+.drag-badge[data-ai="claude"].is-selected .badge-tile {
+  border-color: rgba(217, 119, 87, 0.65);
+  box-shadow: 0 0 24px rgba(217, 119, 87, 0.3);
+}
+
+.drag-badge[data-ai="chatgpt"]:hover .badge-tile,
+.drag-badge[data-ai="chatgpt"].dragging .badge-tile,
+.drag-badge[data-ai="chatgpt"].is-selected .badge-tile {
+  border-color: rgba(16, 163, 127, 0.65);
+  box-shadow: 0 0 24px rgba(16, 163, 127, 0.3);
+}
+
+.drag-badge[data-ai="codex"]:hover .badge-tile,
+.drag-badge[data-ai="codex"].dragging .badge-tile,
+.drag-badge[data-ai="codex"].is-selected .badge-tile {
+  border-color: rgba(77, 107, 254, 0.65);
+  box-shadow: 0 0 24px rgba(77, 107, 254, 0.3);
+}
+
+.drag-badge[data-ai="gemini"]:hover .badge-tile,
+.drag-badge[data-ai="gemini"].dragging .badge-tile,
+.drag-badge[data-ai="gemini"].is-selected .badge-tile {
+  border-color: rgba(147, 112, 219, 0.65);
+  box-shadow: 0 0 24px rgba(147, 112, 219, 0.3);
+}
+
+.drag-badge[data-ai="antigravity"]:hover .badge-tile,
+.drag-badge[data-ai="antigravity"].dragging .badge-tile,
+.drag-badge[data-ai="antigravity"].is-selected .badge-tile {
+  border-color: rgba(16, 185, 129, 0.7);
+  box-shadow: 0 0 24px rgba(16, 185, 129, 0.35);
+}
+
+/* Floating Description Tooltip on Grab / Tap */
+.arena-floating-info {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 40;
+  width: 255px;
+  max-width: calc(100% - 20px);
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  background: var(--bg-overlay);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--border-highlight);
+  border-radius: 14px;
+  padding: 0.75rem 0.9rem;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45), 0 0 20px rgba(var(--emerald-glow-rgb), 0.2);
+  transition: opacity 0.18s ease, visibility 0.18s ease;
+  will-change: transform;
+}
+
+.arena-floating-info.visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+.arena-info-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.35rem;
+}
+
+.arena-info-title {
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.arena-info-tag {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  color: var(--emerald-primary);
+  background: rgba(var(--emerald-glow-rgb), 0.12);
+  border: 1px solid rgba(var(--emerald-glow-rgb), 0.25);
+  padding: 0.12rem 0.45rem;
+  border-radius: 9999px;
+  white-space: nowrap;
+}
+
+.arena-info-desc {
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--text-secondary);
 }
 
 .badge-label {
@@ -3079,7 +3249,7 @@ html[data-theme="light"] .cert-icon-wrap {
   }
 
   .section-block {
-    padding: 1.85rem 0;
+    padding: 2.5rem 0;
   }
 
   .carousel-stage {
@@ -3140,7 +3310,7 @@ html[data-theme="light"] .cert-icon-wrap {
   }
 
   .draggable-arena {
-    height: 230px;
+    height: 360px;
   }
 
   .badge-tile {

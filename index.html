@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=10">
+  <link rel="stylesheet" href="style.css?v=13">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%2308090a'/><text x='50' y='64' font-family='sans-serif' font-size='42' font-weight='900' fill='%2310b981' text-anchor='middle'>JKC</text></svg>">
 </head>
 <body>
@@ -480,12 +480,31 @@
             <a href="stacks.html" class="section-action-link">VIEW ALL STACKS <span class="arrow">&rarr;</span></a>
           </div>
 
-          <!-- PART A: BOUNCING & DRAGGABLE LANGUAGES (CSS, JavaScript, React, SQL) -->
+          <!-- INTERACTIVE BOUNCING & DRAGGABLE SANDBOX (Languages + AI Stack) -->
           <div class="tech-sandbox-container">
+            <div class="arena-toolbar">
+              <span class="arena-hint-text">DRAG, TOSS OR TAP ANY TILE</span>
+              <div class="arena-toolbar-actions">
+                <button type="button" class="arena-ctrl-btn" id="arena-gravity-btn" aria-pressed="false" title="Toggle Gravity">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="12" y1="4" x2="12" y2="18"></line>
+                    <polyline points="6 12 12 18 18 12"></polyline>
+                    <line x1="5" y1="21" x2="19" y2="21"></line>
+                  </svg>
+                  <span id="arena-gravity-label">Zero-G</span>
+                </button>
+                <button type="button" class="arena-ctrl-btn" id="arena-scatter-btn" title="Scatter all tiles">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                  </svg>
+                  <span>Scatter</span>
+                </button>
+              </div>
+            </div>
             <div class="draggable-arena" id="draggable-arena">
               
               <!-- 1. CSS3 -->
-              <div class="drag-badge" id="badge-css" data-id="css" tabindex="0">
+              <div class="drag-badge" id="badge-css" data-id="css" data-title="CSS3" data-category="Core Styling" data-desc="Crafting responsive layouts, modern Grid/Flexbox architectures, fluid animations, and theme systems." tabindex="0">
                 <div class="badge-tile">
                   <div class="tech-icon-wrap icon-css">
                     <svg viewBox="0 0 24 24" width="34" height="34" fill="currentColor">
@@ -498,7 +517,7 @@
               </div>
 
               <!-- 2. JavaScript -->
-              <div class="drag-badge" id="badge-js" data-id="js" tabindex="0">
+              <div class="drag-badge" id="badge-js" data-id="js" data-title="JavaScript" data-category="Language" data-desc="Building interactive frontends, smooth physics simulations, async APIs, and DOM controllers." tabindex="0">
                 <div class="badge-tile">
                   <div class="tech-icon-wrap icon-js">
                     <svg viewBox="0 0 24 24" width="34" height="34" fill="none">
@@ -511,7 +530,7 @@
               </div>
 
               <!-- 3. React -->
-              <div class="drag-badge" id="badge-react" data-id="react" tabindex="0">
+              <div class="drag-badge" id="badge-react" data-id="react" data-title="React" data-category="UI Library" data-desc="Structuring modular UI components, reusable hooks, and reactive client-side experiences." tabindex="0">
                 <div class="badge-tile">
                   <div class="tech-icon-wrap icon-react">
                     <svg viewBox="-11.5 -10.23174 23 20.46348" width="36" height="36">
@@ -528,7 +547,7 @@
               </div>
 
               <!-- 4. SQL -->
-              <div class="drag-badge" id="badge-sql" data-id="sql" tabindex="0">
+              <div class="drag-badge" id="badge-sql" data-id="sql" data-title="SQL" data-category="Database" data-desc="Designing relational schemas, normalized tables, and performant queries for web applications." tabindex="0">
                 <div class="badge-tile">
                   <div class="tech-icon-wrap icon-sql">
                     <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="#10b981" stroke-width="2">
@@ -541,132 +560,64 @@
                 </div>
               </div>
 
-            </div>
-          </div>
+              <!-- 5. Claude -->
+              <div class="drag-badge is-ai" id="badge-claude" data-id="claude" data-ai="claude" data-title="Claude" data-category="Anthropic" data-desc="I use Claude for intense coding, deep architectural reasoning, and complex refactoring." tabindex="0">
+                <div class="badge-tile">
+                  <div class="tech-icon-wrap ai-tile-icon">
+                    <img src="assets/ai-claude.png" alt="Claude" class="ai-tile-img" draggable="false">
+                  </div>
+                  <span class="badge-label">Claude</span>
+                </div>
+              </div>
 
-          <!-- PART B: AI WORKBENCH PANELS (Actual Uploaded Pictures & 1-Sentence Descriptions) -->
-          <div class="ai-stack-wrapper">
-            <div class="ai-panels-grid">
-              
-              <!-- 1. Claude -->
-              <article class="ai-panel-card" data-ai="claude">
-                <div class="ai-card-top">
-                  <div class="ai-img-frame">
-                    <img src="assets/ai-claude.png" alt="Claude AI Logo" class="ai-brand-img" loading="lazy">
+              <!-- 6. ChatGPT -->
+              <div class="drag-badge is-ai" id="badge-chatgpt" data-id="chatgpt" data-ai="chatgpt" data-title="ChatGPT" data-category="OpenAI" data-desc="I use ChatGPT for ideas, prompt creation, and conversational debugging." tabindex="0">
+                <div class="badge-tile">
+                  <div class="tech-icon-wrap ai-tile-icon">
+                    <img src="assets/ai-chatgpt.png" alt="ChatGPT" class="ai-tile-img" draggable="false">
                   </div>
-                  <div class="ai-title-wrap">
-                    <h3 class="ai-name">Claude</h3>
-                    <span class="ai-provider">Anthropic</span>
-                  </div>
-                  <a href="https://claude.ai" target="_blank" rel="noopener noreferrer" class="ai-external-link" aria-label="Visit Claude Landing Page" title="Visit Claude">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <line x1="7" y1="17" x2="17" y2="7"></line>
-                      <polyline points="7 7 17 7 17 17"></polyline>
-                    </svg>
-                  </a>
+                  <span class="badge-label">ChatGPT</span>
                 </div>
-                <div class="ai-card-body">
-                  <p class="ai-usage-desc justified-text">
-                    I use Claude for intense coding, deep architectural reasoning, and complex refactoring.
-                  </p>
-                </div>
-              </article>
+              </div>
 
-              <!-- 2. ChatGPT -->
-              <article class="ai-panel-card" data-ai="chatgpt">
-                <div class="ai-card-top">
-                  <div class="ai-img-frame">
-                    <img src="assets/ai-chatgpt.png" alt="ChatGPT Logo" class="ai-brand-img" loading="lazy">
+              <!-- 7. Codex -->
+              <div class="drag-badge is-ai" id="badge-codex" data-id="codex" data-ai="codex" data-title="Codex" data-category="OpenAI" data-desc="I use Codex for rapid code generation, terminal automation, and syntax autocompletion." tabindex="0">
+                <div class="badge-tile">
+                  <div class="tech-icon-wrap ai-tile-icon">
+                    <img src="assets/ai-codex.webp" alt="Codex" class="ai-tile-img" draggable="false">
                   </div>
-                  <div class="ai-title-wrap">
-                    <h3 class="ai-name">ChatGPT</h3>
-                    <span class="ai-provider">OpenAI</span>
-                  </div>
-                  <a href="https://chatgpt.com" target="_blank" rel="noopener noreferrer" class="ai-external-link" aria-label="Visit ChatGPT Landing Page" title="Visit ChatGPT">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <line x1="7" y1="17" x2="17" y2="7"></line>
-                      <polyline points="7 7 17 7 17 17"></polyline>
-                    </svg>
-                  </a>
+                  <span class="badge-label">Codex</span>
                 </div>
-                <div class="ai-card-body">
-                  <p class="ai-usage-desc justified-text">
-                    I use ChatGPT for ideas, prompt creation, and conversational debugging.
-                  </p>
-                </div>
-              </article>
+              </div>
 
-              <!-- 3. Codex -->
-              <article class="ai-panel-card" data-ai="codex">
-                <div class="ai-card-top">
-                  <div class="ai-img-frame">
-                    <img src="assets/ai-codex.webp" alt="Codex Logo" class="ai-brand-img" loading="lazy">
+              <!-- 8. Gemini -->
+              <div class="drag-badge is-ai" id="badge-gemini" data-id="gemini" data-ai="gemini" data-title="Gemini" data-category="Google DeepMind" data-desc="I use Gemini for multimodal analysis, large-context research, and technical documentation." tabindex="0">
+                <div class="badge-tile">
+                  <div class="tech-icon-wrap ai-tile-icon">
+                    <img src="assets/ai-gemini.png" alt="Gemini" class="ai-tile-img" draggable="false">
                   </div>
-                  <div class="ai-title-wrap">
-                    <h3 class="ai-name">Codex</h3>
-                    <span class="ai-provider">OpenAI</span>
-                  </div>
-                  <a href="https://openai.com/index/openai-codex/" target="_blank" rel="noopener noreferrer" class="ai-external-link" aria-label="Visit Codex Landing Page" title="Visit Codex">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <line x1="7" y1="17" x2="17" y2="7"></line>
-                      <polyline points="7 7 17 7 17 17"></polyline>
-                    </svg>
-                  </a>
+                  <span class="badge-label">Gemini</span>
                 </div>
-                <div class="ai-card-body">
-                  <p class="ai-usage-desc justified-text">
-                    I use Codex for rapid code generation, terminal automation, and syntax autocompletion.
-                  </p>
-                </div>
-              </article>
+              </div>
 
-              <!-- 4. Gemini -->
-              <article class="ai-panel-card" data-ai="gemini">
-                <div class="ai-card-top">
-                  <div class="ai-img-frame">
-                    <img src="assets/ai-gemini.png" alt="Google Gemini Logo" class="ai-brand-img" loading="lazy">
+              <!-- 9. Antigravity -->
+              <div class="drag-badge is-ai" id="badge-antigravity" data-id="antigravity" data-ai="antigravity" data-title="Antigravity" data-category="Google DeepMind" data-desc="I use Antigravity as my autonomous agentic workbench for multi-agent workflows and end-to-end builds." tabindex="0">
+                <div class="badge-tile">
+                  <div class="tech-icon-wrap ai-tile-icon">
+                    <img src="assets/ai-antigravity.png" alt="Antigravity" class="ai-tile-img" draggable="false">
                   </div>
-                  <div class="ai-title-wrap">
-                    <h3 class="ai-name">Gemini</h3>
-                    <span class="ai-provider">Google DeepMind</span>
-                  </div>
-                  <a href="https://gemini.google.com" target="_blank" rel="noopener noreferrer" class="ai-external-link" aria-label="Visit Gemini Landing Page" title="Visit Gemini">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <line x1="7" y1="17" x2="17" y2="7"></line>
-                      <polyline points="7 7 17 7 17 17"></polyline>
-                    </svg>
-                  </a>
+                  <span class="badge-label">Antigravity</span>
                 </div>
-                <div class="ai-card-body">
-                  <p class="ai-usage-desc justified-text">
-                    I use Gemini for multimodal analysis, large-context research, and technical documentation.
-                  </p>
-                </div>
-              </article>
+              </div>
 
-              <!-- 5. Antigravity -->
-              <article class="ai-panel-card" data-ai="antigravity">
-                <div class="ai-card-top">
-                  <div class="ai-img-frame">
-                    <img src="assets/ai-antigravity.png" alt="Google Antigravity Logo" class="ai-brand-img" loading="lazy">
-                  </div>
-                  <div class="ai-title-wrap">
-                    <h3 class="ai-name">Antigravity</h3>
-                    <span class="ai-provider">Google DeepMind</span>
-                  </div>
-                  <a href="https://deepmind.google/technologies/gemini/" target="_blank" rel="noopener noreferrer" class="ai-external-link" aria-label="Visit Antigravity Landing Page" title="Visit Antigravity">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <line x1="7" y1="17" x2="17" y2="7"></line>
-                      <polyline points="7 7 17 7 17 17"></polyline>
-                    </svg>
-                  </a>
+              <!-- Floating Description Popover on Grab / Tap -->
+              <div class="arena-floating-info" id="arena-floating-info" role="status" aria-live="polite" aria-hidden="true">
+                <div class="arena-info-head">
+                  <span class="arena-info-title" id="arena-info-title"></span>
+                  <span class="arena-info-tag" id="arena-info-tag"></span>
                 </div>
-                <div class="ai-card-body">
-                  <p class="ai-usage-desc justified-text">
-                    I use Antigravity as my autonomous agentic workbench for multi-agent workflows and end-to-end builds.
-                  </p>
-                </div>
-              </article>
+                <p class="arena-info-desc" id="arena-info-desc"></p>
+              </div>
 
             </div>
           </div>
@@ -900,6 +851,6 @@
 
   </div>
 
-  <script src="script.js?v=8"></script>
+  <script src="script.js?v=10"></script>
 </body>
 </html>

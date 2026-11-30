@@ -367,22 +367,81 @@ document.addEventListener('DOMContentLoaded', () => {
      ========================================================================== */
   const arena = document.getElementById('draggable-arena');
   const badgeEls = Array.from(document.querySelectorAll('.drag-badge'));
+  const floatingInfo = document.getElementById('arena-floating-info');
+  const floatingTitle = document.getElementById('arena-info-title');
+  const floatingTag = document.getElementById('arena-info-tag');
+  const floatingDesc = document.getElementById('arena-info-desc');
+  const gravityBtn = document.getElementById('arena-gravity-btn');
+  const gravityLabel = document.getElementById('arena-gravity-label');
+  const scatterBtn = document.getElementById('arena-scatter-btn');
 
   if (arena && badgeEls.length > 0) {
     const bodies = [];
+    let activeInfoBody = null;
+    let infoHideTimer = null;
+    let gravityEnabled = false;
 
-    // Initialize physical bodies
+    function showFloatingInfo(body) {
+      if (!floatingInfo || !body) return;
+      clearTimeout(infoHideTimer);
+      if (activeInfoBody && activeInfoBody !== body) {
+        activeInfoBody.el.classList.remove('is-selected');
+      }
+      activeInfoBody = body;
+      body.el.classList.add('is-selected');
+
+      if (floatingTitle) floatingTitle.textContent = body.el.dataset.title || '';
+      if (floatingTag) floatingTag.textContent = body.el.dataset.category || '';
+      if (floatingDesc) floatingDesc.textContent = body.el.dataset.desc || '';
+
+      floatingInfo.classList.add('visible');
+      floatingInfo.setAttribute('aria-hidden', 'false');
+      positionFloatingInfo(body);
+    }
+
+    function hideFloatingInfo() {
+      if (!floatingInfo) return;
+      clearTimeout(infoHideTimer);
+      if (activeInfoBody) {
+        activeInfoBody.el.classList.remove('is-selected');
+        activeInfoBody = null;
+      }
+      floatingInfo.classList.remove('visible');
+      floatingInfo.setAttribute('aria-hidden', 'true');
+    }
+
+    function positionFloatingInfo(body) {
+      if (!floatingInfo || !body) return;
+      const arenaW = arena.clientWidth;
+      const arenaH = arena.clientHeight;
+      const tipW = floatingInfo.offsetWidth || 240;
+      const tipH = floatingInfo.offsetHeight || 86;
+
+      let tx = body.x + (body.width / 2) - (tipW / 2);
+      tx = Math.max(10, Math.min(tx, arenaW - tipW - 10));
+
+      let ty = body.y - tipH - 12;
+      if (ty < 10) {
+        ty = Math.min(body.y + body.height + 12, arenaH - tipH - 10);
+      }
+      floatingInfo.style.transform = `translate3d(${tx}px, ${ty}px, 0)`;
+    }
+
+    // Initialize physical bodies for all Languages + AI Stacks
     badgeEls.forEach((el, i) => {
+      const speedX = (i % 2 === 0 ? 0.72 : -0.72) * (0.78 + Math.random() * 0.42);
+      const speedY = (i % 3 === 0 ? 0.62 : -0.62) * (0.78 + Math.random() * 0.42);
       bodies.push({
         el: el,
         x: 0,
         y: 0,
-        vx: (i % 2 === 0 ? 0.75 : -0.75) * (0.8 + Math.random() * 0.4),
-        vy: (i < 2 ? 0.65 : -0.65) * (0.8 + Math.random() * 0.4),
+        vx: speedX,
+        vy: speedY,
         width: 90,
         height: 80,
         radius: 46,
         isDragging: false,
+        movedDist: 0,
         dragOffsetX: 0,
         dragOffsetY: 0,
         lastDragX: 0,
@@ -393,15 +452,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function resetArenaLayout() {
       const arenaW = arena.clientWidth || 320;
-      const arenaH = arena.clientHeight || 240;
-
-      // Position in 4 distinct quadrants initially
-      const initPositions = [
-        { x: arenaW * 0.1, y: arenaH * 0.15 },
-        { x: arenaW * 0.65, y: arenaH * 0.12 },
-        { x: arenaW * 0.16, y: arenaH * 0.55 },
-        { x: arenaW * 0.62, y: arenaH * 0.52 }
-      ];
+      const arenaH = arena.clientHeight || 360;
+      const cols = arenaW < 560 ? 3 : 5;
+      const rows = Math.ceil(bodies.length / cols);
 
       bodies.forEach((b, i) => {
         const rect = b.el.getBoundingClientRect();
@@ -410,8 +463,15 @@ document.addEventListener('DOMContentLoaded', () => {
           b.height = rect.height;
           b.radius = Math.max(rect.width, rect.height) / 2;
         }
-        b.x = Math.max(5, Math.min(initPositions[i].x, arenaW - b.width - 5));
-        b.y = Math.max(5, Math.min(initPositions[i].y, arenaH - b.height - 5));
+        const col = i % cols;
+        const row = Math.floor(i / cols);
+        const cellW = (arenaW - 24) / cols;
+        const cellH = (arenaH - 24) / Math.max(1, rows);
+        const targetX = 12 + col * cellW + (cellW - b.width) / 2;
+        const targetY = 12 + row * cellH + (cellH - b.height) / 2;
+
+        b.x = Math.max(8, Math.min(targetX, arenaW - b.width - 8));
+        b.y = Math.max(8, Math.min(targetY, arenaH - b.height - 8));
       });
     }
 
@@ -419,10 +479,55 @@ document.addEventListener('DOMContentLoaded', () => {
     setTimeout(resetArenaLayout, 60);
     window.addEventListener('resize', resetArenaLayout);
 
-    // Pointer Dragging Listeners
+    // Click empty arena area to dismiss pinned tap info
+    arena.addEventListener('pointerdown', (e) => {
+      if (!e.target.closest('.drag-badge')) {
+        hideFloatingInfo();
+      }
+    });
+
+    // Gravity Toggle Button (Zero-G <-> Gravity ON)
+    if (gravityBtn) {
+      gravityBtn.addEventListener('click', () => {
+        gravityEnabled = !gravityEnabled;
+        gravityBtn.classList.toggle('active', gravityEnabled);
+        gravityBtn.setAttribute('aria-pressed', String(gravityEnabled));
+        if (gravityLabel) {
+          gravityLabel.textContent = gravityEnabled ? 'Gravity: ON' : 'Zero-G';
+        }
+        if (!gravityEnabled) {
+          // Gently lift all tiles back into weightless float
+          bodies.forEach((b) => {
+            b.vx = (Math.random() > 0.5 ? 1 : -1) * (0.55 + Math.random() * 0.55);
+            b.vy = -(0.55 + Math.random() * 0.65);
+          });
+        }
+      });
+    }
+
+    // Scatter / Burst Button
+    if (scatterBtn) {
+      scatterBtn.addEventListener('click', () => {
+        bodies.forEach((b) => {
+          if (b.isDragging) return;
+          if (gravityEnabled) {
+            b.vx = (Math.random() - 0.5) * 12;
+            b.vy = -(6 + Math.random() * 5.5);
+          } else {
+            const angle = Math.random() * Math.PI * 2;
+            const speed = 3.2 + Math.random() * 2.4;
+            b.vx = Math.cos(angle) * speed;
+            b.vy = Math.sin(angle) * speed;
+          }
+        });
+      });
+    }
+
+    // Pointer Dragging + Floating Description Listeners
     bodies.forEach((b) => {
       b.el.addEventListener('pointerdown', (e) => {
         b.isDragging = true;
+        b.movedDist = 0;
         b.el.classList.add('dragging');
         b.el.setPointerCapture(e.pointerId);
 
@@ -433,6 +538,8 @@ document.addEventListener('DOMContentLoaded', () => {
         b.lastDragX = e.clientX;
         b.lastDragY = e.clientY;
         b.lastDragTime = performance.now();
+
+        showFloatingInfo(b);
       });
 
       b.el.addEventListener('pointermove', (e) => {
@@ -441,21 +548,28 @@ document.addEventListener('DOMContentLoaded', () => {
         const now = performance.now();
         const dt = Math.max(now - b.lastDragTime, 1);
 
-        b.x = (e.clientX - arenaRect.left) - b.dragOffsetX;
-        b.y = (e.clientY - arenaRect.top) - b.dragOffsetY;
+        b.movedDist += Math.hypot(e.clientX - b.lastDragX, e.clientY - b.lastDragY);
+
+        const nextX = (e.clientX - arenaRect.left) - b.dragOffsetX;
+        const nextY = (e.clientY - arenaRect.top) - b.dragOffsetY;
+        b.x = Math.max(0, Math.min(nextX, arena.clientWidth - b.width));
+        b.y = Math.max(0, Math.min(nextY, arena.clientHeight - b.height));
 
         // Calculate toss velocity on drag
-        b.vx = ((e.clientX - b.lastDragX) / dt) * 8;
-        b.vy = ((e.clientY - b.lastDragY) / dt) * 8;
+        const throwScale = gravityEnabled ? 12 : 8;
+        b.vx = ((e.clientX - b.lastDragX) / dt) * throwScale;
+        b.vy = ((e.clientY - b.lastDragY) / dt) * throwScale;
 
         // Clamp extreme speeds
-        const maxV = 3.5;
+        const maxV = gravityEnabled ? 11 : 5.5;
         b.vx = Math.max(-maxV, Math.min(maxV, b.vx));
         b.vy = Math.max(-maxV, Math.min(maxV, b.vy));
 
         b.lastDragX = e.clientX;
         b.lastDragY = e.clientY;
         b.lastDragTime = now;
+
+        positionFloatingInfo(b);
       });
 
       function endDrag(e) {
@@ -463,9 +577,19 @@ document.addEventListener('DOMContentLoaded', () => {
         b.isDragging = false;
         b.el.classList.remove('dragging');
 
-        // Ensure minimum speed so it keeps floating
-        if (Math.abs(b.vx) < 0.3) b.vx = (Math.random() > 0.5 ? 0.7 : -0.7);
-        if (Math.abs(b.vy) < 0.3) b.vy = (Math.random() > 0.5 ? 0.6 : -0.6);
+        // In Zero-G, ensure minimum speed so it keeps floating
+        if (!gravityEnabled) {
+          if (Math.abs(b.vx) < 0.3) b.vx = (Math.random() > 0.5 ? 0.7 : -0.7);
+          if (Math.abs(b.vy) < 0.3) b.vy = (Math.random() > 0.5 ? 0.6 : -0.6);
+        }
+
+        // If dragged & tossed, hide tooltip on release; if quick tap, keep floating briefly
+        if (b.movedDist > 6) {
+          hideFloatingInfo();
+        } else {
+          clearTimeout(infoHideTimer);
+          infoHideTimer = setTimeout(hideFloatingInfo, 3200);
+        }
 
         try {
           b.el.releasePointerCapture(e.pointerId);
@@ -474,6 +598,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
       b.el.addEventListener('pointerup', endDrag);
       b.el.addEventListener('pointercancel', endDrag);
+
+      b.el.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          showFloatingInfo(b);
+          clearTimeout(infoHideTimer);
+          infoHideTimer = setTimeout(hideFloatingInfo, 3500);
+        }
+      });
     });
 
     // Main 2D Physics Animation Loop (60fps)
@@ -485,30 +618,51 @@ document.addEventListener('DOMContentLoaded', () => {
         // 1. Move and Wall Collisions
         bodies.forEach((b) => {
           if (!b.isDragging) {
+            if (gravityEnabled) {
+              b.vy += 0.28; // Downward gravity
+              b.vx *= 0.995; // Mild air drag
+            } else {
+              // Gently settle high scatter/toss speeds back to calm float speed
+              const speed = Math.hypot(b.vx, b.vy);
+              if (speed > 1.35) {
+                b.vx *= 0.985;
+                b.vy *= 0.985;
+              }
+            }
+
             b.x += b.vx;
             b.y += b.vy;
+
+            const wallBounce = gravityEnabled ? 0.72 : 1;
 
             // Left / Right Wall Bounce
             if (b.x <= 0) {
               b.x = 0;
-              b.vx = Math.abs(b.vx);
+              b.vx = Math.abs(b.vx) * wallBounce;
             } else if (b.x + b.width >= arenaW) {
               b.x = arenaW - b.width;
-              b.vx = -Math.abs(b.vx);
+              b.vx = -Math.abs(b.vx) * wallBounce;
             }
 
             // Top / Bottom Wall Bounce
             if (b.y <= 0) {
               b.y = 0;
-              b.vy = Math.abs(b.vy);
+              b.vy = Math.abs(b.vy) * wallBounce;
             } else if (b.y + b.height >= arenaH) {
               b.y = arenaH - b.height;
-              b.vy = -Math.abs(b.vy);
+              if (gravityEnabled) {
+                b.vy = -Math.abs(b.vy) * 0.7;
+                if (Math.abs(b.vy) < 0.65) b.vy = 0;
+                b.vx *= 0.96; // Floor friction
+              } else {
+                b.vy = -Math.abs(b.vy);
+              }
             }
           }
         });
 
         // 2. Pairwise Collision Check & Elastic Bounce (Never Overlap!)
+        const restitution = gravityEnabled ? 0.78 : 1;
         for (let i = 0; i < bodies.length; i++) {
           for (let j = i + 1; j < bodies.length; j++) {
             const b1 = bodies[i];
@@ -525,33 +679,33 @@ document.addEventListener('DOMContentLoaded', () => {
             const minDist = (b1.radius + b2.radius) * 0.92;
 
             if (dist < minDist && dist > 0.001) {
-              // Normalized collision vector
               const nx = dx / dist;
               const ny = dy / dist;
 
-              // Overlap separation: push them apart
               const overlap = (minDist - dist) * 0.52;
               if (!b1.isDragging) {
-                b1.x -= nx * overlap;
-                b1.y -= ny * overlap;
+                b1.x = Math.max(0, Math.min(b1.x - nx * overlap, arenaW - b1.width));
+                b1.y = Math.max(0, Math.min(b1.y - ny * overlap, arenaH - b1.height));
               }
               if (!b2.isDragging) {
-                b2.x += nx * overlap;
-                b2.y += ny * overlap;
+                b2.x = Math.max(0, Math.min(b2.x + nx * overlap, arenaW - b2.width));
+                b2.y = Math.max(0, Math.min(b2.y + ny * overlap, arenaH - b2.height));
               }
 
-              // Elastic bounce: exchange normal velocities
               const kx = b1.vx - b2.vx;
               const ky = b1.vy - b2.vy;
-              const p = 2 * (nx * kx + ny * ky) / 2; // equal mass
+              const velAlongNormal = nx * kx + ny * ky;
 
-              if (!b1.isDragging) {
-                b1.vx -= p * nx;
-                b1.vy -= p * ny;
-              }
-              if (!b2.isDragging) {
-                b2.vx += p * nx;
-                b2.vy += p * ny;
+              if (velAlongNormal > 0) {
+                const impulse = velAlongNormal * restitution;
+                if (!b1.isDragging) {
+                  b1.vx -= impulse * nx;
+                  b1.vy -= impulse * ny;
+                }
+                if (!b2.isDragging) {
+                  b2.vx += impulse * nx;
+                  b2.vy += impulse * ny;
+                }
               }
             }
           }
@@ -561,6 +715,10 @@ document.addEventListener('DOMContentLoaded', () => {
         bodies.forEach((b) => {
           b.el.style.transform = `translate3d(${b.x}px, ${b.y}px, 0)`;
         });
+
+        if (activeInfoBody) {
+          positionFloatingInfo(activeInfoBody);
+        }
       }
 
       requestAnimationFrame(physicsTick);
