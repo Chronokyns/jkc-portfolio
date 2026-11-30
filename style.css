@@ -2169,8 +2169,9 @@ html[data-theme="light"] .store-badge-btn {
   grid-auto-flow: column;
   grid-template-rows: repeat(7, 1fr);
   justify-content: space-between;
-  gap: 6px 4px;
-  min-width: 680px;
+  gap: 8px 4px;
+  width: 100%;
+  max-width: 720px;
 }
 
 .github-dot-cell {

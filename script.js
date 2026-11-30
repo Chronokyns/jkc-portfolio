@@ -761,10 +761,25 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   /* ==========================================================================
-     11. GITHUB CONTRIBUTIONS DOT MATRIX (Chronokyns)
+     11. GITHUB CONTRIBUTIONS & COMMITS DOT MATRIX (Chronokyns - Last 16 Weeks)
      ========================================================================== */
   const githubGrid = document.getElementById('github-dot-grid');
   const githubTotalEl = document.getElementById('github-contrib-total');
+
+  function formatLocalDate(d) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  function countToLevel(count) {
+    if (count <= 0) return 0;
+    if (count === 1) return 1;
+    if (count <= 3) return 2;
+    if (count <= 6) return 3;
+    return 4;
+  }
 
   function renderGithubDots(days) {
     if (!githubGrid) return;
@@ -772,18 +787,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (!days.length) return;
 
-    // Pad leading days so first column starts on Sunday (row 0)
-    const firstDate = days[0].date ? new Date(`${days[0].date}T00:00:00`) : null;
-    const leadingEmpty = firstDate && !Number.isNaN(firstDate.getTime()) ? firstDate.getDay() : 0;
-
     const fragment = document.createDocumentFragment();
-
-    for (let i = 0; i < leadingEmpty; i++) {
-      const spacer = document.createElement('div');
-      spacer.className = 'github-dot-cell';
-      spacer.setAttribute('aria-hidden', 'true');
-      fragment.appendChild(spacer);
-    }
 
     days.forEach((day) => {
       const cell = document.createElement('div');
@@ -796,7 +800,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (day.date) {
         const count = Number(day.count) || 0;
-        const label = count === 1 ? '1 contribution' : `${count} contributions`;
+        const label = count === 1 ? '1 commit' : `${count} commits`;
         cell.title = `${label} on ${day.date}`;
       }
 
@@ -808,77 +812,143 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   if (githubGrid) {
-    const FALLBACK_ACTIVE = {
-      '2026-04-08': { count: 2, level: 2 },
-      '2026-11-15': { count: 1, level: 1 },
-      '2026-11-22': { count: 4, level: 4 }
+    const WEEKS_TO_SHOW = 16;
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    // Start 15 weeks ago on Sunday so the grid is exactly 16 columns (Sun..Sat)
+    const startSunday = new Date(today);
+    startSunday.setDate(today.getDate() - today.getDay() - ((WEEKS_TO_SHOW - 1) * 7));
+    const totalGridDays = ((WEEKS_TO_SHOW - 1) * 7) + today.getDay() + 1;
+    const sinceIso = startSunday.toISOString();
+
+    const BASELINE_COUNTS = {
+      '2026-11-16': 17,
+      '2026-11-22': 3,
+      '2026-12-01': 8
     };
 
-    function buildBaselineDays() {
+    function buildWeekDays(countsByDate) {
       const days = [];
-      const today = new Date();
-      for (let i = 364; i >= 0; i--) {
-        const d = new Date(today);
-        d.setDate(today.getDate() - i);
-        const iso = d.toISOString().slice(0, 10);
-        const match = FALLBACK_ACTIVE[iso];
+      for (let i = 0; i < totalGridDays; i++) {
+        const d = new Date(startSunday);
+        d.setDate(startSunday.getDate() + i);
+        const iso = formatLocalDate(d);
+        const count = Number(countsByDate[iso]) || 0;
         days.push({
           date: iso,
-          count: match ? match.count : 0,
-          level: match ? match.level : 0
+          count,
+          level: countToLevel(count)
         });
       }
       return days;
     }
 
-    function applyContributionData(contributions, totalVal) {
-      if (Array.isArray(contributions) && contributions.length) {
-        renderGithubDots(contributions.slice(-371));
-      }
-      const total = typeof totalVal === 'number'
-        ? totalVal
-        : (contributions || []).reduce((sum, item) => sum + (Number(item.count) || 0), 0);
+    function applyActivity(countsByDate, totalContribs, totalCommits) {
+      const days = buildWeekDays(countsByDate);
+      renderGithubDots(days);
+
+      const commitsVal = typeof totalCommits === 'number'
+        ? totalCommits
+        : days.reduce((sum, d) => sum + d.count, 0);
+      const contribsVal = typeof totalContribs === 'number'
+        ? Math.max(totalContribs, commitsVal)
+        : commitsVal;
+
       if (githubTotalEl) {
-        const suffix = total === 1 ? 'CONTRIBUTION' : 'CONTRIBUTIONS';
-        githubTotalEl.textContent = `${total.toLocaleString()} ${suffix} IN THE LAST YEAR`;
+        const commitLabel = commitsVal === 1 ? 'COMMIT' : 'COMMITS';
+        const contribLabel = contribsVal === 1 ? 'CONTRIBUTION' : 'CONTRIBUTIONS';
+        githubTotalEl.textContent = `${commitsVal.toLocaleString()} ${commitLabel} • ${contribsVal.toLocaleString()} ${contribLabel} IN THE LAST ${WEEKS_TO_SHOW} WEEKS`;
       }
     }
 
-    // 1. Render immediately from localStorage cache or baseline snapshot (0ms load)
+    // 1. Instant render from localStorage cache or baseline snapshot
     let renderedCache = false;
     try {
-      const cachedRaw = localStorage.getItem('jkc_gh_contribs_v1');
+      const cachedRaw = localStorage.getItem('jkc_gh_weeks_v1');
       if (cachedRaw) {
         const cached = JSON.parse(cachedRaw);
-        if (cached && Array.isArray(cached.contributions) && cached.contributions.length) {
-          applyContributionData(cached.contributions, cached.total);
+        if (cached && cached.countsByDate) {
+          applyActivity(cached.countsByDate, cached.totalContribs, cached.totalCommits);
           renderedCache = true;
         }
       }
     } catch (_e) {}
 
     if (!renderedCache) {
-      applyContributionData(buildBaselineDays());
+      applyActivity(BASELINE_COUNTS);
     }
 
-    // 2. Refresh silently with live GitHub data
+    // 2. Fetch live commits across recently pushed public repos + contribution graph
     const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-    const timeoutId = controller ? setTimeout(() => controller.abort(), 5000) : null;
+    const timeoutId = controller ? setTimeout(() => controller.abort(), 6000) : null;
+    const fetchOpts = controller ? { signal: controller.signal } : undefined;
 
-    fetch('https://github-contributions-api.jogruber.de/v4/Chronokyns?y=last', controller ? { signal: controller.signal } : undefined)
-      .then((res) => {
-        if (!res.ok) throw new Error('GitHub contributions fetch failed');
-        return res.json();
-      })
-      .then((data) => {
-        const contributions = Array.isArray(data.contributions) ? data.contributions : [];
-        const total = data.total && typeof data.total.lastYear === 'number'
-          ? data.total.lastYear
-          : contributions.reduce((sum, item) => sum + (Number(item.count) || 0), 0);
-        if (contributions.length) {
-          applyContributionData(contributions, total);
+    Promise.allSettled([
+      fetch('https://github-contributions-api.jogruber.de/v4/Chronokyns?y=last', fetchOpts).then((r) => r.ok ? r.json() : null),
+      fetch('https://api.github.com/users/Chronokyns/repos?per_page=100', fetchOpts).then((r) => r.ok ? r.json() : null)
+    ])
+      .then(async ([contribRes, reposRes]) => {
+        const countsByDate = {};
+        const contribData = contribRes.status === 'fulfilled' ? contribRes.value : null;
+        const repos = reposRes.status === 'fulfilled' && Array.isArray(reposRes.value) ? reposRes.value : [];
+
+        const startIsoDate = formatLocalDate(startSunday);
+        let contribWindowTotal = 0;
+
+        if (contribData && Array.isArray(contribData.contributions)) {
+          contribData.contributions.forEach((item) => {
+            if (item.date >= startIsoDate) {
+              const c = Number(item.count) || 0;
+              if (c > 0) {
+                countsByDate[item.date] = Math.max(countsByDate[item.date] || 0, c);
+                contribWindowTotal += c;
+              }
+            }
+          });
+        }
+
+        const activeRepos = repos.filter((repo) => repo.pushed_at && repo.pushed_at >= sinceIso);
+        const commitCountsByDate = {};
+        let totalCommits = 0;
+
+        if (activeRepos.length) {
+          const commitLists = await Promise.all(
+            activeRepos.map((repo) =>
+              fetch(`https://api.github.com/repos/Chronokyns/${encodeURIComponent(repo.name)}/commits?since=${encodeURIComponent(sinceIso)}&per_page=100`, fetchOpts)
+                .then((r) => (r.ok ? r.json() : []))
+                .catch(() => [])
+            )
+          );
+
+          commitLists.forEach((list) => {
+            if (!Array.isArray(list)) return;
+            list.forEach((entry) => {
+              const rawDate = entry && entry.commit && entry.commit.author && entry.commit.author.date;
+              if (!rawDate) return;
+              const localIso = formatLocalDate(new Date(rawDate));
+              if (localIso >= startIsoDate) {
+                commitCountsByDate[localIso] = (commitCountsByDate[localIso] || 0) + 1;
+                totalCommits += 1;
+              }
+            });
+          });
+
+          Object.keys(commitCountsByDate).forEach((dateKey) => {
+            countsByDate[dateKey] = Math.max(countsByDate[dateKey] || 0, commitCountsByDate[dateKey]);
+          });
+        }
+
+        if (Object.keys(countsByDate).length > 0) {
+          const finalContribs = Math.max(contribWindowTotal, totalCommits);
+          const finalCommits = totalCommits || finalContribs;
+          applyActivity(countsByDate, finalContribs, finalCommits);
           try {
-            localStorage.setItem('jkc_gh_contribs_v1', JSON.stringify({ contributions: contributions.slice(-371), total }));
+            localStorage.setItem('jkc_gh_weeks_v1', JSON.stringify({
+              countsByDate,
+              totalContribs: finalContribs,
+              totalCommits: finalCommits
+            }));
           } catch (_e) {}
         }
       })
