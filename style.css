@@ -104,7 +104,6 @@ html[data-theme="light"] {
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 57px;
   font-size: 16px;
   background-color: var(--bg-primary);
   color: var(--text-primary);
@@ -2528,10 +2527,6 @@ html[data-theme="light"] .cert-icon-wrap {
 }
 
 @media (max-width: 768px) {
-  html {
-    scroll-padding-top: 51px;
-  }
-
   .section-block {
     scroll-margin-top: 51px;
   }
