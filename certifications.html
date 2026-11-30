@@ -7,11 +7,110 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=6">
-  <link rel="stylesheet" href="subpage.css">
+  <link rel="stylesheet" href="style.css?v=10">
+  <link rel="stylesheet" href="subpage.css?v=3">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%2308090a'/><text x='50' y='64' font-family='sans-serif' font-size='42' font-weight='900' fill='%2310b981' text-anchor='middle'>JKC</text></svg>">
 </head>
 <body>
+
+  <aside class="desktop-sidebar" aria-label="Sidebar Navigation">
+    <div class="sidebar-top">
+      <a href="index.html#hero" class="sidebar-brand">JHON KYN</a>
+      <span class="brand-status">
+        <span class="pulse-dot"></span>
+        <span class="status-text">Available for Internship</span>
+      </span>
+    </div>
+
+    <nav class="sidebar-scroll" aria-label="Desktop Navigation">
+      <div class="sidebar-group">
+        <a href="mailto:jhonkyncabrigas@gmail.com" class="sidebar-link">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+          </svg>
+          <span>Collabs</span>
+        </a>
+        <a href="index.html#github" class="sidebar-link">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="2" y1="12" x2="22" y2="12"></line>
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+          </svg>
+          <span>GitHub</span>
+        </a>
+      </div>
+
+      <div class="sidebar-divider"></div>
+
+      <div class="sidebar-group">
+        <a href="projects.html" class="sidebar-link">
+          <span>Projects</span>
+        </a>
+        <a href="index.html#experience" class="sidebar-link">
+          <span>Experience</span>
+        </a>
+        <a href="stacks.html" class="sidebar-link">
+          <span>Stacks</span>
+        </a>
+        <a href="certifications.html" class="sidebar-link nav-active">
+          <span>Certifications</span>
+        </a>
+      </div>
+    </nav>
+
+    <div class="sidebar-presence" aria-live="polite">
+      <span class="presence-avatar" aria-hidden="true">
+        <img src="assets/portrait.png" alt="" class="presence-avatar-img">
+        <span class="presence-live-dot"></span>
+      </span>
+      <span class="presence-text">
+        <strong class="live-viewer-count">1</strong>
+        <span class="live-viewer-label">person viewing now</span>
+      </span>
+    </div>
+
+    <div class="sidebar-bottom">
+      <div class="sidebar-controls">
+        <div class="theme-pill-group" role="group" aria-label="Theme mode">
+          <button type="button" class="theme-mode-btn" data-theme-mode="system" aria-label="System theme" title="System">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+              <line x1="8" y1="21" x2="16" y2="21"></line>
+              <line x1="12" y1="17" x2="12" y2="21"></line>
+            </svg>
+          </button>
+          <button type="button" class="theme-mode-btn" data-theme-mode="light" aria-label="Light theme" title="Light">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="5"></circle>
+              <line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+              <line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+            </svg>
+          </button>
+          <button type="button" class="theme-mode-btn active" data-theme-mode="dark" aria-label="Dark theme" title="Dark">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <p class="sidebar-work-label">For work, collabs &amp; everything else, reach me at</p>
+        <a href="mailto:jhonkyncabrigas@gmail.com" class="sidebar-email">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+            <polyline points="2,4 12,13 22,4"></polyline>
+          </svg>
+          <span>jhonkyncabrigas@gmail.com</span>
+        </a>
+      </div>
+    </div>
+  </aside>
 
   <header class="site-header" id="site-header">
     <div class="header-inner">
@@ -27,26 +126,29 @@
       </nav>
 
       <div class="header-actions">
-        <button id="theme-toggle" class="theme-toggle-btn" type="button" aria-label="Toggle dark/white theme">
-          <div class="toggle-track">
-            <span class="icon-moon">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-              </svg>
-            </span>
-            <span class="icon-sun">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="5"></circle>
-                <line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line>
-                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-                <line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line>
-                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-              </svg>
-            </span>
-            <span class="toggle-thumb"></span>
-          </div>
-          <span class="toggle-label" id="theme-label">Dark</span>
-        </button>
+        <div class="theme-pill-group" role="group" aria-label="Theme mode">
+          <button type="button" class="theme-mode-btn" data-theme-mode="system" aria-label="System theme" title="System">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+              <line x1="8" y1="21" x2="16" y2="21"></line>
+              <line x1="12" y1="17" x2="12" y2="21"></line>
+            </svg>
+          </button>
+          <button type="button" class="theme-mode-btn" data-theme-mode="light" aria-label="Light theme" title="Light">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="5"></circle>
+              <line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+              <line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+            </svg>
+          </button>
+          <button type="button" class="theme-mode-btn active" data-theme-mode="dark" aria-label="Dark theme" title="Dark">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </button>
+        </div>
 
         <a href="mailto:jhonkyncabrigas@gmail.com" class="btn-primary-ghost desktop-only-btn">Let's Talk &rarr;</a>
 
@@ -232,6 +334,6 @@
     </div>
   </footer>
 
-  <script src="subpage.js"></script>
+  <script src="subpage.js?v=5"></script>
 </body>
 </html>

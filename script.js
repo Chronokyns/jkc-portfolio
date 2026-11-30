@@ -8,8 +8,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const introScreen = document.getElementById('intro-screen');
   const pixelCanvas = document.getElementById('pixel-canvas');
   const introLogoContainer = document.getElementById('intro-logo-container');
-  const themeToggle = document.getElementById('theme-toggle');
-  const themeLabel = document.getElementById('theme-label');
+  const themeModeBtns = document.querySelectorAll('.theme-mode-btn');
   const cursorGlow = document.getElementById('cursor-glow');
   const mobileMenuBtn = document.getElementById('mobile-menu-btn');
   const mobileNav = document.getElementById('mobile-nav');
@@ -195,24 +194,44 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   /* ==========================================================================
-     2. THEME SWITCHER: DARK MODE & WHITE MODE
+     2. THEME SWITCHER: SYSTEM / LIGHT / DARK (Logo-only Glow)
      ========================================================================== */
-  const storedTheme = localStorage.getItem('jkc-theme') || 'dark';
-  applyTheme(storedTheme);
+  const systemMediaQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  let activeThemeMode = localStorage.getItem('jkc-theme-mode') || localStorage.getItem('jkc-theme') || 'dark';
+  if (!['system', 'light', 'dark'].includes(activeThemeMode)) activeThemeMode = 'dark';
 
-  function applyTheme(theme) {
-    htmlEl.setAttribute('data-theme', theme);
-    localStorage.setItem('jkc-theme', theme);
-    if (themeLabel) {
-      themeLabel.textContent = theme === 'dark' ? 'Dark' : 'Light';
+  function resolveTheme(mode) {
+    if (mode === 'system') {
+      return systemMediaQuery && systemMediaQuery.matches ? 'dark' : 'light';
     }
+    return mode;
   }
 
-  if (themeToggle) {
-    themeToggle.addEventListener('click', () => {
-      const currentTheme = htmlEl.getAttribute('data-theme') || 'dark';
-      const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
-      applyTheme(newTheme);
+  function applyThemeMode(mode) {
+    activeThemeMode = mode;
+    const resolved = resolveTheme(mode);
+    htmlEl.setAttribute('data-theme', resolved);
+    localStorage.setItem('jkc-theme-mode', mode);
+    localStorage.setItem('jkc-theme', resolved);
+    themeModeBtns.forEach((btn) => {
+      const isSelected = btn.getAttribute('data-theme-mode') === mode;
+      btn.classList.toggle('active', isSelected);
+      btn.setAttribute('aria-pressed', String(isSelected));
+    });
+  }
+
+  applyThemeMode(activeThemeMode);
+
+  themeModeBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const nextMode = btn.getAttribute('data-theme-mode') || 'dark';
+      applyThemeMode(nextMode);
+    });
+  });
+
+  if (systemMediaQuery && typeof systemMediaQuery.addEventListener === 'function') {
+    systemMediaQuery.addEventListener('change', () => {
+      if (activeThemeMode === 'system') applyThemeMode('system');
     });
   }
 
@@ -568,7 +587,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   /* ==========================================================================
-     6. CURSOR GLOW & HERO PARALLAX
+     6. CURSOR GLOW
      ========================================================================== */
   let mouseX = window.innerWidth / 2;
   let mouseY = window.innerHeight / 2;
@@ -578,37 +597,7 @@ document.addEventListener('DOMContentLoaded', () => {
   window.addEventListener('mousemove', (e) => {
     mouseX = e.clientX;
     mouseY = e.clientY;
-
-    if (heroStage && heroPortrait && window.innerWidth > 992) {
-      const rect = heroStage.getBoundingClientRect();
-      const stageCenterX = rect.left + rect.width / 2;
-      const stageCenterY = rect.top + rect.height / 2;
-      
-      const deltaX = (e.clientX - stageCenterX) / (rect.width / 2);
-      const deltaY = (e.clientY - stageCenterY) / (rect.height / 2);
-
-      const rotateY = deltaX * 3.5;
-      const rotateX = -deltaY * 2.5;
-      const moveX = deltaX * 6;
-
-      heroPortrait.style.transform = `perspective(800px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateX(${moveX}px)`;
-      
-      if (heroJkcText) {
-        heroJkcText.style.transform = `translate(${-deltaX * 10}px, ${-deltaY * 5}px)`;
-      }
-    }
   }, { passive: true });
-
-  if (heroStage) {
-    heroStage.addEventListener('mouseleave', () => {
-      if (heroPortrait) {
-        heroPortrait.style.transform = 'perspective(800px) rotateX(0deg) rotateY(0deg) translateX(0px)';
-      }
-      if (heroJkcText) {
-        heroJkcText.style.transform = 'translate(0px, 0px)';
-      }
-    });
-  }
 
   function animateCursorGlow() {
     if (cursorGlow) {
@@ -705,28 +694,94 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   /* ==========================================================================
-     9. SMOOTH PAGE FADE TRANSITION
-     Smoothly fades out on page navigation for an effortless transition
+     9. SMOOTH PAGE NAVIGATION & SCROLL-REVEAL PER SECTION
      ========================================================================== */
-  document.querySelectorAll('a[href]').forEach((link) => {
-    const href = link.getAttribute('href');
-    if (!href) return;
-    if (href.startsWith('#') || href.startsWith('mailto:') || href.startsWith('tel:') || href.startsWith('javascript:')) return;
-    if (link.target === '_blank') return;
+  document.body.classList.remove('page-fading-out');
 
-    link.addEventListener('click', (e) => {
-      if (e.metaKey || e.ctrlKey || e.shiftKey) return;
-      e.preventDefault();
-      document.body.classList.add('page-fading-out');
-      setTimeout(() => {
-        window.location.href = href;
-      }, 240);
+  const revealTargets = [];
+  document.querySelectorAll('.section-block').forEach((section) => {
+    const header = section.querySelector('.section-header');
+    if (header) revealTargets.push({ el: header, delay: 0 });
+
+    const carousel = section.querySelector('.carousel-outer-wrapper');
+    if (carousel) revealTargets.push({ el: carousel, delay: 80 });
+
+    const sandbox = section.querySelector('.tech-sandbox-container');
+    if (sandbox) revealTargets.push({ el: sandbox, delay: 60 });
+
+    section.querySelectorAll('.ai-panel-card').forEach((card, idx) => {
+      revealTargets.push({ el: card, delay: Math.min(idx * 70, 280) });
     });
+
+    section.querySelectorAll('.exp-item').forEach((item, idx) => {
+      revealTargets.push({ el: item, delay: Math.min(idx * 80, 240) });
+    });
+
+    section.querySelectorAll('.cert-card').forEach((card, idx) => {
+      revealTargets.push({ el: card, delay: Math.min(idx * 80, 240) });
+    });
+
+    const githubWrap = section.querySelector('.github-graph-wrap');
+    if (githubWrap) revealTargets.push({ el: githubWrap, delay: 80 });
   });
 
-  window.addEventListener('pageshow', () => {
-    document.body.classList.remove('page-fading-out');
-  });
+  const footerEl = document.querySelector('.site-footer');
+  if (footerEl) revealTargets.push({ el: footerEl, delay: 40 });
+
+  if (revealTargets.length > 0) {
+    revealTargets.forEach(({ el, delay }) => {
+      el.classList.add('scroll-reveal');
+      el.style.setProperty('--reveal-delay', `${delay}ms`);
+    });
+
+    if ('IntersectionObserver' in window) {
+      document.documentElement.classList.add('reveal-ready');
+
+      const revealObserver = new IntersectionObserver((entries, observer) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-revealed');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, {
+        threshold: 0.08,
+        rootMargin: '0px 0px -40px 0px'
+      });
+
+      revealTargets.forEach(({ el }) => {
+        const rect = el.getBoundingClientRect();
+        if (rect.top < window.innerHeight * 0.96 && rect.bottom > 0) {
+          el.classList.add('is-revealed');
+        } else {
+          revealObserver.observe(el);
+        }
+      });
+
+      // Reveal target section immediately when jumping via anchor links (#projects, #experience, #github)
+      function revealHashSection(hash) {
+        if (!hash || !hash.startsWith('#')) return;
+        const targetSection = document.querySelector(hash);
+        if (!targetSection) return;
+        targetSection.querySelectorAll('.scroll-reveal').forEach((el) => {
+          el.classList.add('is-revealed');
+          revealObserver.unobserve(el);
+        });
+      }
+
+      document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+        anchor.addEventListener('click', () => {
+          revealHashSection(anchor.getAttribute('href'));
+        });
+      });
+
+      if (window.location.hash) {
+        revealHashSection(window.location.hash);
+      }
+    } else {
+      revealTargets.forEach(({ el }) => el.classList.add('is-revealed'));
+    }
+  }
 
   /* ==========================================================================
      10. CONTACT FORM DISPATCH MOCK
@@ -956,6 +1011,104 @@ document.addEventListener('DOMContentLoaded', () => {
       .finally(() => {
         if (timeoutId) clearTimeout(timeoutId);
       });
+  }
+
+  /* ==========================================================================
+     12. LIVE VIEWER SYNC (Multi-tab BroadcastChannel + Cross-device SSE Presence)
+     ========================================================================== */
+  const viewerCountEls = document.querySelectorAll('.live-viewer-count');
+  const viewerLabelEls = document.querySelectorAll('.live-viewer-label');
+
+  if (viewerCountEls.length > 0) {
+    const ROOM_TOPIC = 'jkc-portfolio-live-viewers-v1';
+    const PRESENCE_TTL_MS = 95000;
+    const HEARTBEAT_MS = 45000;
+    const viewerId = (() => {
+      try {
+        const existing = sessionStorage.getItem('jkc_tab_viewer_id');
+        if (existing) return existing;
+        const created = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+        sessionStorage.setItem('jkc_tab_viewer_id', created);
+        return created;
+      } catch (_e) {
+        return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+      }
+    })();
+
+    const activeViewers = new Map();
+    activeViewers.set(viewerId, Date.now());
+
+    function renderViewerCount() {
+      const now = Date.now();
+      activeViewers.set(viewerId, now);
+      for (const [id, lastSeen] of activeViewers.entries()) {
+        if (id !== viewerId && now - lastSeen > PRESENCE_TTL_MS) {
+          activeViewers.delete(id);
+        }
+      }
+      const count = Math.max(1, activeViewers.size);
+      viewerCountEls.forEach((el) => { el.textContent = String(count); });
+      viewerLabelEls.forEach((el) => { el.textContent = count === 1 ? 'person viewing now' : 'people viewing now'; });
+    }
+
+    function recordPresence(id, state) {
+      if (!id) return;
+      if (state === 'leave' && id !== viewerId) {
+        activeViewers.delete(id);
+      } else {
+        activeViewers.set(id, Date.now());
+      }
+      renderViewerCount();
+    }
+
+    const channel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('jkc_live_viewers') : null;
+    if (channel) {
+      channel.onmessage = (event) => {
+        const msg = event.data;
+        if (msg && msg.id) recordPresence(msg.id, msg.state);
+      };
+    }
+
+    function sendHeartbeat(state = 'here') {
+      activeViewers.set(viewerId, Date.now());
+      renderViewerCount();
+      if (channel) {
+        try { channel.postMessage({ id: viewerId, state }); } catch (_e) {}
+      }
+      const payload = JSON.stringify({ id: viewerId, state });
+      if (state === 'leave' && navigator.sendBeacon) {
+        try { navigator.sendBeacon(`https://ntfy.sh/${ROOM_TOPIC}`, payload); } catch (_e) {}
+        return;
+      }
+      fetch(`https://ntfy.sh/${ROOM_TOPIC}`, {
+        method: 'POST',
+        body: payload
+      }).catch(() => {});
+    }
+
+    if (typeof EventSource !== 'undefined') {
+      try {
+        const es = new EventSource(`https://ntfy.sh/${ROOM_TOPIC}/sse?since=90s`);
+        es.onmessage = (event) => {
+          try {
+            const envelope = JSON.parse(event.data);
+            if (!envelope || !envelope.message) return;
+            const payload = JSON.parse(envelope.message);
+            if (payload && payload.id) recordPresence(payload.id, payload.state);
+          } catch (_e) {}
+        };
+      } catch (_e) {}
+    }
+
+    renderViewerCount();
+    sendHeartbeat('here');
+    const hbTimer = setInterval(() => sendHeartbeat('here'), HEARTBEAT_MS);
+    const pruneTimer = setInterval(renderViewerCount, 15000);
+    window.addEventListener('pagehide', () => {
+      clearInterval(hbTimer);
+      clearInterval(pruneTimer);
+      sendHeartbeat('leave');
+    });
   }
 
 });
