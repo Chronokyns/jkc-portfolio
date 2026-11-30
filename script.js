@@ -808,34 +808,83 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   if (githubGrid) {
-    // Render 53x7 placeholder dots immediately to avoid layout shift
-    const placeholderDays = Array.from({ length: 53 * 7 }, () => ({ count: 0, level: 0 }));
-    renderGithubDots(placeholderDays);
+    const FALLBACK_ACTIVE = {
+      '2026-04-08': { count: 2, level: 2 },
+      '2026-11-15': { count: 1, level: 1 },
+      '2026-11-22': { count: 4, level: 4 }
+    };
 
-    fetch('https://github-contributions-api.jogruber.de/v4/Chronokyns?y=last')
+    function buildBaselineDays() {
+      const days = [];
+      const today = new Date();
+      for (let i = 364; i >= 0; i--) {
+        const d = new Date(today);
+        d.setDate(today.getDate() - i);
+        const iso = d.toISOString().slice(0, 10);
+        const match = FALLBACK_ACTIVE[iso];
+        days.push({
+          date: iso,
+          count: match ? match.count : 0,
+          level: match ? match.level : 0
+        });
+      }
+      return days;
+    }
+
+    function applyContributionData(contributions, totalVal) {
+      if (Array.isArray(contributions) && contributions.length) {
+        renderGithubDots(contributions.slice(-371));
+      }
+      const total = typeof totalVal === 'number'
+        ? totalVal
+        : (contributions || []).reduce((sum, item) => sum + (Number(item.count) || 0), 0);
+      if (githubTotalEl) {
+        const suffix = total === 1 ? 'CONTRIBUTION' : 'CONTRIBUTIONS';
+        githubTotalEl.textContent = `${total.toLocaleString()} ${suffix} IN THE LAST YEAR`;
+      }
+    }
+
+    // 1. Render immediately from localStorage cache or baseline snapshot (0ms load)
+    let renderedCache = false;
+    try {
+      const cachedRaw = localStorage.getItem('jkc_gh_contribs_v1');
+      if (cachedRaw) {
+        const cached = JSON.parse(cachedRaw);
+        if (cached && Array.isArray(cached.contributions) && cached.contributions.length) {
+          applyContributionData(cached.contributions, cached.total);
+          renderedCache = true;
+        }
+      }
+    } catch (_e) {}
+
+    if (!renderedCache) {
+      applyContributionData(buildBaselineDays());
+    }
+
+    // 2. Refresh silently with live GitHub data
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timeoutId = controller ? setTimeout(() => controller.abort(), 5000) : null;
+
+    fetch('https://github-contributions-api.jogruber.de/v4/Chronokyns?y=last', controller ? { signal: controller.signal } : undefined)
       .then((res) => {
         if (!res.ok) throw new Error('GitHub contributions fetch failed');
         return res.json();
       })
       .then((data) => {
         const contributions = Array.isArray(data.contributions) ? data.contributions : [];
-        if (contributions.length) {
-          renderGithubDots(contributions.slice(-371));
-        }
-
         const total = data.total && typeof data.total.lastYear === 'number'
           ? data.total.lastYear
           : contributions.reduce((sum, item) => sum + (Number(item.count) || 0), 0);
-
-        if (githubTotalEl) {
-          const suffix = total === 1 ? 'CONTRIBUTION' : 'CONTRIBUTIONS';
-          githubTotalEl.textContent = `${total.toLocaleString()} ${suffix} IN THE LAST YEAR`;
+        if (contributions.length) {
+          applyContributionData(contributions, total);
+          try {
+            localStorage.setItem('jkc_gh_contribs_v1', JSON.stringify({ contributions: contributions.slice(-371), total }));
+          } catch (_e) {}
         }
       })
-      .catch(() => {
-        if (githubTotalEl) {
-          githubTotalEl.textContent = 'GITHUB ACTIVITY • @CHRONOKYNS';
-        }
+      .catch(() => {})
+      .finally(() => {
+        if (timeoutId) clearTimeout(timeoutId);
       });
   }
 
