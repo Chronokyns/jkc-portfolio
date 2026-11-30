@@ -861,6 +861,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const header = section.querySelector('.section-header');
     if (header) revealTargets.push({ el: header, delay: 0 });
 
+    const workingCard = section.querySelector('.working-card');
+    if (workingCard) revealTargets.push({ el: workingCard, delay: 80 });
+
     const carousel = section.querySelector('.carousel-outer-wrapper');
     if (carousel) revealTargets.push({ el: carousel, delay: 80 });
 
