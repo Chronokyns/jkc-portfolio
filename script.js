@@ -760,4 +760,83 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   };
 
+  /* ==========================================================================
+     11. GITHUB CONTRIBUTIONS DOT MATRIX (Chronokyns)
+     ========================================================================== */
+  const githubGrid = document.getElementById('github-dot-grid');
+  const githubTotalEl = document.getElementById('github-contrib-total');
+
+  function renderGithubDots(days) {
+    if (!githubGrid) return;
+    githubGrid.innerHTML = '';
+
+    if (!days.length) return;
+
+    // Pad leading days so first column starts on Sunday (row 0)
+    const firstDate = days[0].date ? new Date(`${days[0].date}T00:00:00`) : null;
+    const leadingEmpty = firstDate && !Number.isNaN(firstDate.getTime()) ? firstDate.getDay() : 0;
+
+    const fragment = document.createDocumentFragment();
+
+    for (let i = 0; i < leadingEmpty; i++) {
+      const spacer = document.createElement('div');
+      spacer.className = 'github-dot-cell';
+      spacer.setAttribute('aria-hidden', 'true');
+      fragment.appendChild(spacer);
+    }
+
+    days.forEach((day) => {
+      const cell = document.createElement('div');
+      cell.className = 'github-dot-cell';
+
+      const dot = document.createElement('span');
+      dot.className = 'github-dot';
+      const level = Math.min(4, Math.max(0, Number(day.level) || 0));
+      dot.dataset.level = String(level);
+
+      if (day.date) {
+        const count = Number(day.count) || 0;
+        const label = count === 1 ? '1 contribution' : `${count} contributions`;
+        cell.title = `${label} on ${day.date}`;
+      }
+
+      cell.appendChild(dot);
+      fragment.appendChild(cell);
+    });
+
+    githubGrid.appendChild(fragment);
+  }
+
+  if (githubGrid) {
+    // Render 53x7 placeholder dots immediately to avoid layout shift
+    const placeholderDays = Array.from({ length: 53 * 7 }, () => ({ count: 0, level: 0 }));
+    renderGithubDots(placeholderDays);
+
+    fetch('https://github-contributions-api.jogruber.de/v4/Chronokyns?y=last')
+      .then((res) => {
+        if (!res.ok) throw new Error('GitHub contributions fetch failed');
+        return res.json();
+      })
+      .then((data) => {
+        const contributions = Array.isArray(data.contributions) ? data.contributions : [];
+        if (contributions.length) {
+          renderGithubDots(contributions.slice(-371));
+        }
+
+        const total = data.total && typeof data.total.lastYear === 'number'
+          ? data.total.lastYear
+          : contributions.reduce((sum, item) => sum + (Number(item.count) || 0), 0);
+
+        if (githubTotalEl) {
+          const suffix = total === 1 ? 'CONTRIBUTION' : 'CONTRIBUTIONS';
+          githubTotalEl.textContent = `${total.toLocaleString()} ${suffix} IN THE LAST YEAR`;
+        }
+      })
+      .catch(() => {
+        if (githubTotalEl) {
+          githubTotalEl.textContent = 'GITHUB ACTIVITY • @CHRONOKYNS';
+        }
+      });
+  }
+
 });
