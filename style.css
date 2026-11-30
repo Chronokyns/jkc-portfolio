@@ -104,6 +104,7 @@ html[data-theme="light"] {
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 57px;
   font-size: 16px;
   background-color: var(--bg-primary);
   color: var(--text-primary);
@@ -681,9 +682,9 @@ body.menu-open .site-header {
    ========================================================================== */
 .hero-section {
   position: relative;
-  min-height: 94vh;
-  padding-top: 4.8rem;
-  padding-bottom: 2.5rem;
+  min-height: 100vh;
+  padding-top: 4.5rem;
+  padding-bottom: 1.75rem;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -774,12 +775,12 @@ body.menu-open .site-header {
   position: relative;
   width: 100%;
   max-width: 920px;
-  min-height: 440px;
-  height: 52vh;
+  min-height: 410px;
+  height: 49vh;
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  margin: 0.5rem 0 1.5rem;
+  margin: 0.25rem 0 1.15rem;
 }
 
 /* Background Title: Large Glowing JKC */
@@ -1163,9 +1164,31 @@ body.menu-open .site-header {
    GENERIC SECTION CONTAINERS & HEADERS
    ========================================================================== */
 .section-block {
-  padding: 2.75rem 0;
+  padding: 2.5rem 0;
   position: relative;
   border-top: 1px solid var(--border-subtle);
+  scroll-margin-top: 57px;
+}
+
+@media (min-width: 769px) {
+  .projects-section {
+    min-height: calc(100vh - 57px);
+    padding: 1.75rem 0 2rem;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .projects-section .section-container {
+    width: 100%;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .projects-section .carousel-outer-wrapper {
+    flex: 1;
+    justify-content: center;
+  }
 }
 
 .section-container {
@@ -2505,6 +2528,14 @@ html[data-theme="light"] .cert-icon-wrap {
 }
 
 @media (max-width: 768px) {
+  html {
+    scroll-padding-top: 51px;
+  }
+
+  .section-block {
+    scroll-margin-top: 51px;
+  }
+
   .header-inner {
     padding: 0.5rem 1rem;
     height: 50px;
