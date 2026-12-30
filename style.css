@@ -147,6 +147,47 @@ html {
   animation: 0.32s cubic-bezier(0.16, 1, 0.3, 1) both vtFadeIn;
 }
 
+html.theme-transitioning .desktop-sidebar,
+html.theme-transitioning .site-header,
+html.theme-transitioning main,
+html.theme-transitioning .subpage-main {
+  view-transition-name: none !important;
+}
+
+html.theme-transitioning body,
+html.theme-transitioning .desktop-sidebar,
+html.theme-transitioning .site-header,
+html.theme-transitioning .section-block,
+html.theme-transitioning .badge-tile,
+html.theme-transitioning .working-card,
+html.theme-transitioning .cert-card,
+html.theme-transitioning .project-card {
+  transition: none !important;
+}
+
+html.theme-transitioning::view-transition-old(root),
+html.theme-transitioning::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+html.theme-transitioning::view-transition-old(root) {
+  z-index: 1;
+}
+
+html.theme-transitioning::view-transition-new(root) {
+  z-index: 2;
+}
+
+.loki-pixel-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2147483647;
+}
+
 body {
   min-height: 100vh;
   background-color: var(--bg-primary);

@@ -3,50 +3,8 @@
  * Handles: theme toggle, mobile nav, AI panel tap interactions
  */
 document.addEventListener('DOMContentLoaded', () => {
-  const htmlEl = document.documentElement;
-  const themeModeBtns = document.querySelectorAll('.theme-mode-btn');
   const mobileMenuBtn = document.getElementById('mobile-menu-btn');
   const mobileNav = document.getElementById('mobile-nav');
-
-  // ── Theme (System / Light / Dark — Logo-only glow) ──
-  const systemMediaQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
-  let activeThemeMode = localStorage.getItem('jkc-theme-mode') || localStorage.getItem('jkc-theme') || 'dark';
-  if (!['system', 'light', 'dark'].includes(activeThemeMode)) activeThemeMode = 'dark';
-
-  function resolveTheme(mode) {
-    if (mode === 'system') {
-      return systemMediaQuery && systemMediaQuery.matches ? 'dark' : 'light';
-    }
-    return mode;
-  }
-
-  function applyThemeMode(mode) {
-    activeThemeMode = mode;
-    const resolved = resolveTheme(mode);
-    htmlEl.setAttribute('data-theme', resolved);
-    localStorage.setItem('jkc-theme-mode', mode);
-    localStorage.setItem('jkc-theme', resolved);
-    themeModeBtns.forEach((btn) => {
-      const isSelected = btn.getAttribute('data-theme-mode') === mode;
-      btn.classList.toggle('active', isSelected);
-      btn.setAttribute('aria-pressed', String(isSelected));
-    });
-  }
-
-  applyThemeMode(activeThemeMode);
-
-  themeModeBtns.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const nextMode = btn.getAttribute('data-theme-mode') || 'dark';
-      applyThemeMode(nextMode);
-    });
-  });
-
-  if (systemMediaQuery && typeof systemMediaQuery.addEventListener === 'function') {
-    systemMediaQuery.addEventListener('change', () => {
-      if (activeThemeMode === 'system') applyThemeMode('system');
-    });
-  }
 
   // ── Live Viewer Sync ──
   const viewerCountEls = document.querySelectorAll('.live-viewer-count');
